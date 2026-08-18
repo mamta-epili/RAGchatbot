@@ -1,0 +1,13 @@
+{
+  "name": "guardrag-example-node",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "start": "node ask.js",
+    "guardrails": "node guardrail-demo.js"
+  },
+  "dependencies": {
+    "@guardrag/core": "^0.1.0"
+  }
+}

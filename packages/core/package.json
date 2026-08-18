@@ -1,0 +1,54 @@
+{
+  "name": "@guardrag/core",
+  "version": "0.1.0",
+  "description": "Framework-agnostic RAG engine: bring-your-own LLM keys, pluggable vector stores, built-in guardrails.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "keywords": [
+    "rag",
+    "llm",
+    "chatbot",
+    "embeddings",
+    "vector-search",
+    "guardrails",
+    "sdk",
+    "openai",
+    "gemini",
+    "anthropic"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mamta-epili/RAGchatbot.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/mamta-epili/RAGchatbot#readme",
+  "bugs": {
+    "url": "https://github.com/mamta-epili/RAGchatbot/issues"
+  }
+}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GuardRAG &lt;rag-chat&gt; demo</title>
+    <style>
+      body { font: 16px/1.6 system-ui, sans-serif; margin: 0; padding: 40px 20px; background: #fafafa; }
+      main { max-width: 720px; margin: 0 auto; }
+      .panel { height: 520px; margin-top: 24px; }
+      code { background: #eee; padding: 2px 5px; border-radius: 4px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>&lt;rag-chat&gt;</h1>
+      <p>
+        Build the package first (<code>npm run build -w @guardrag/embed</code>), then open this file.
+        Paste an API key below to try browser-direct mode — for production, set
+        <code>endpoint</code> instead so keys stay on your server.
+      </p>
+      <p>
+        <input id="key" placeholder="OpenAI API key (sk-...)" style="width: 340px; padding: 8px" />
+        <button id="go" style="padding: 8px 14px">Start</button>
+      </p>
+      <div class="panel"><rag-chat id="chat" title="Helios support" theme="auto"></rag-chat></div>
+    </main>
+
+    <script type="module">
+      import "./dist/guardrag.global.js";
+
+      const DOCS = [
+        { title: "Battery & Range", text: "The Helios uses a 720 Wh removable battery. Expected range is about 95 km on a single charge. A full charge takes roughly 4 hours." },
+        { title: "Warranty", text: "Every Helios includes a 2-year comprehensive warranty covering electronics. The frame carries a 5-year warranty. The battery retains 80% capacity for 800 cycles." },
+        { title: "Pricing", text: "The Helios One is 2,399 USD. The Helios Pro is 3,099 USD and adds a carbon frame and a 920 Wh battery." },
+      ];
+
+      document.getElementById("go").addEventListener("click", () => {
+        const apiKey = document.getElementById("key").value.trim();
+        if (!apiKey) return alert("Paste a key first.");
+        document.getElementById("chat").configure({
+          provider: "openai",
+          apiKey,
+          documents: DOCS,
+          topic: "the Helios e-bike product documentation",
+          greeting: "Hi! Ask me anything about the Helios e-bike.",
+          suggestions: ["What is the range?", "How long is the warranty?", "How much does the Pro cost?"],
+          disclaimer: "Answers come only from the Helios documentation.",
+        });
+      });
+    </script>
+  </body>
+</html>

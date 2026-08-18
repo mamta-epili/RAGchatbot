@@ -1,0 +1,53 @@
+{
+  "name": "@guardrag/embed",
+  "version": "0.1.0",
+  "description": "Drop-in <rag-chat> web component \u2014 add a grounded RAG chatbot to any site with one script tag.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/guardrag.global.js",
+  "jsdelivr": "./dist/guardrag.global.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./global": "./dist/guardrag.global.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "rag",
+    "web-component",
+    "custom-element",
+    "chatbot",
+    "embed",
+    "widget"
+  ],
+  "scripts": {
+    "build": "tsup"
+  },
+  "dependencies": {
+    "@guardrag/core": "0.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mamta-epili/RAGchatbot.git",
+    "directory": "packages/embed"
+  },
+  "homepage": "https://github.com/mamta-epili/RAGchatbot#readme",
+  "bugs": {
+    "url": "https://github.com/mamta-epili/RAGchatbot/issues"
+  }
+}

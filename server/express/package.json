@@ -1,0 +1,17 @@
+{
+  "name": "guardrag-server-example",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Reference backend: keeps provider keys server-side and exposes POST /api/rag.",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "ingest": "node src/ingest.js"
+  },
+  "dependencies": {
+    "@guardrag/core": "^0.1.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}

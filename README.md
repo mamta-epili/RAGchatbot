@@ -1,0 +1,122 @@
+# GuardRAG
+
+An open-source SDK for building **grounded** RAG chatbots. Bring your own LLM key, bring your own backend, bring your own vector store — the guardrails come included.
+
+```bash
+npm install @guardrag/core @guardrag/react
+```
+
+```tsx
+import { createRag } from "@guardrag/core";
+import { RagChat } from "@guardrag/react";
+
+const { client } = createRag({
+  llm: { provider: "openai", apiKey: process.env.LLM_API_KEY },
+  documents: [{ title: "Warranty", text: "The frame carries a 5-year warranty." }],
+  prompt: { topic: "the Helios e-bike documentation" },
+});
+
+<RagChat client={client} title="Ask the docs" />;
+```
+
+That is a working chatbot that answers only from your documents, cites the passages it used, and refuses abusive, explicit and off-topic questions before spending an API call.
+
+---
+
+## Why another RAG library
+
+Most RAG starters are demos: one provider, one database, no safety layer, and the API key sitting in the frontend bundle. GuardRAG is built to be *shipped*:
+
+- **Bring your own everything.** Any LLM (OpenAI, Gemini, Anthropic, or any OpenAI-compatible endpoint including Ollama, Groq and OpenRouter), any vector store (in-memory, Supabase/pgvector, Qdrant, Pinecone), and any backend — or no backend at all in development.
+- **Guardrails as code, not just a prompt.** A system prompt can be argued with. Regex, thresholds and rate limits cannot. Both layers are applied; see [Guardrails](docs/guardrails.md).
+- **Refuses off-topic questions structurally.** If retrieval finds nothing similar enough, the question is outside the knowledge base and the bot declines *before* the model is called. No hallucinated answers, no wasted tokens.
+- **Answers are auditable.** Every claim carries a `[n]` citation that maps to a retrieved passage, rendered as a clickable chip in the UI.
+- **No runtime dependencies in the core.** Just `fetch`. Runs in Node 18+, Deno, Bun, edge functions and browsers.
+
+## Packages
+
+| Package | What it is | Install |
+| --- | --- | --- |
+| [`@guardrag/core`](packages/core) | The engine: providers, retrieval, guardrails, ingestion. No UI, no dependencies. | `npm i @guardrag/core` |
+| [`@guardrag/react`](packages/react) | `<RagChat />` component and `useRagChat()` hook. | `npm i @guardrag/react` |
+| [`@guardrag/embed`](packages/embed) | `<rag-chat>` custom element for any site — one script tag, no framework. | `npm i @guardrag/embed` |
+
+Reference implementations live in [`server/`](server) (Express + Supabase Edge Function) and [`examples/`](examples).
+
+## The two ways to run it
+
+**Backend mode — use this in production.** Your server holds the keys and runs the pipeline; the browser only sees questions and answers.
+
+```ts
+import { createRagClient } from "@guardrag/core";
+
+const client = createRagClient({ url: "/api/rag" });
+```
+
+A ready-made server is in [`server/express`](server/express) — `POST /api/rag` and an SSE `POST /api/rag/stream`.
+
+**Browser-direct mode — for local development and demos.** The user supplies their own key and the whole pipeline runs client-side.
+
+```ts
+const { client, ready } = createRag({
+  llm: { provider: "gemini", apiKey: userProvidedKey },
+  documents,
+});
+await ready;
+```
+
+> Anything bundled into frontend JavaScript is public. Browser-direct mode is for prototypes and for tools where the *user* pastes their *own* key — never for a key you pay for.
+
+## How the pipeline works
+
+```
+question
+   │
+   ├─ input guardrails ......... length · rate limit · content safety ·
+   │                             prompt injection · PII redaction
+   │                             └─ blocked here? no API call is ever made
+   ├─ retrieval ................ embed question → vector search (+ keyword,
+   │                             fused by reciprocal rank)
+   ├─ grounding gate ........... nothing similar enough? refuse now
+   ├─ generation ............... numbered passages + system prompt → LLM
+   └─ output guardrails ........ content safety · citation check · prompt echo
+                                 │
+                              answer + citations + guardrail events
+```
+
+Every stage is a documented interface, so you can replace any one of them:
+
+```ts
+import { RagEngine, contentSafety, topicGate } from "@guardrag/core";
+
+const engine = new RagEngine({
+  retriever: myRetriever,       // implements Retriever
+  llm: myProvider,              // implements LLMProvider
+  guardrails: [contentSafety(), topicGate({ minTopScore: 0.4 }), myRail],
+});
+```
+
+## Documentation
+
+- [Quickstart](docs/quickstart.md) — from empty folder to working chatbot
+- [Guardrails](docs/guardrails.md) — what is blocked, how to tune it, how to add your own
+- [Providers & stores](docs/providers.md) — every adapter and its configuration
+- [Architecture](docs/architecture.md) — interfaces, data flow, extension points
+- [Publishing to npm](docs/publishing.md) — renaming the scope and cutting a release
+
+## Development
+
+```bash
+npm install
+npm test          # 51 unit tests, no API keys needed
+npm run typecheck
+npm run build     # builds all three packages
+```
+
+## Contributing
+
+Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Guardrail rule additions are especially useful: if you find a phrasing that slips through, a failing test case is the ideal bug report.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).
