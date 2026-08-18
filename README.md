@@ -96,9 +96,31 @@ const engine = new RagEngine({
 });
 ```
 
+## Try it locally, without an API key
+
+The reference server has an offline mode that stubs the model and uses keyword retrieval, so you can exercise retrieval, guardrails, citations and the UI for free before spending anything:
+
+```bash
+npm install
+npm test                  # 51 tests, no keys needed
+npm run demo:guardrails   # watch every guardrail fire
+
+cd server/express && LLM_PROVIDER=stub RETRIEVAL=keyword npm start
+```
+
+Then in another terminal:
+
+```bash
+echo "VITE_RAG_ENDPOINT=http://localhost:8787/api/rag" > examples/react-vite/.env.local
+npm run demo:web          # http://localhost:5173
+```
+
+Full walkthrough, including what to verify at each stage: [docs/testing.md](docs/testing.md).
+
 ## Documentation
 
 - [Quickstart](docs/quickstart.md) — from empty folder to working chatbot
+- [Testing locally](docs/testing.md) — verify the whole stack before you publish
 - [Guardrails](docs/guardrails.md) — what is blocked, how to tune it, how to add your own
 - [Providers & stores](docs/providers.md) — every adapter and its configuration
 - [Architecture](docs/architecture.md) — interfaces, data flow, extension points

@@ -2,18 +2,23 @@
   "name": "guardrag-monorepo",
   "private": true,
   "version": "0.1.0",
-  "description": "GuardRAG — an open-source, bring-your-own-key RAG chatbot SDK",
+  "description": "GuardRAG \u2014 an open-source, bring-your-own-key RAG chatbot SDK",
   "license": "MIT",
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "examples/*",
+    "server/express"
   ],
   "scripts": {
-    "build": "npm run build --workspaces --if-present",
+    "build": "npm run build --workspace packages/core --workspace packages/react --workspace packages/embed",
     "typecheck": "tsc -p packages/core/tsconfig.test.json && tsc -p packages/react --noEmit && tsc -p packages/embed --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "clean": "rm -rf packages/*/dist packages/*/*.tsbuildinfo",
-    "release": "npm run clean && npm run typecheck && npm test && npm run build"
+    "release": "npm run clean && npm run typecheck && npm test && npm run build",
+    "demo:guardrails": "node examples/node-ingest/guardrail-demo.js",
+    "demo:server": "npm run dev --workspace guardrag-server-example",
+    "demo:web": "npm run dev --workspace guardrag-example-react"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

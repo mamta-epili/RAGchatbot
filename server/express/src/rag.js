@@ -22,8 +22,31 @@ import {
 
 const env = (key, fallback = undefined) => process.env[key] || fallback;
 
+/**
+ * Offline stub used by `LLM_PROVIDER=stub`. It composes an answer out of the
+ * retrieved passages instead of calling a model, so you can exercise the whole
+ * stack — retrieval, guardrails, citations, the UI — with no API key and no
+ * spend. Never use it in production: it does not understand the question.
+ */
+function buildStubLLM() {
+  return {
+    name: "stub",
+    model: "stub-offline",
+    async generate({ messages }) {
+      const last = messages.at(-1)?.content ?? "";
+      // Passage lines look like: `[1] (Source title) Body text...`
+      const passages = [...last.matchAll(/^\[(\d+)\](?:\s*\([^)]*\))?\s*(.+)$/gm)].slice(0, 2);
+      if (!passages.length) return "I don't have that information in the knowledge base.";
+      const sentences = passages.map(([, n, text]) => `${text.split(/(?<=[.!?])\s/)[0]} [${n}]`);
+      return `(stub answer, no model was called) ${sentences.join(" ")}`;
+    },
+  };
+}
+
 export function buildLLM() {
   const provider = env("LLM_PROVIDER", "openai");
+  if (provider === "stub") return buildStubLLM();
+
   const apiKey = env("LLM_API_KEY");
   if (!apiKey) throw new Error("LLM_API_KEY is not set.");
   const model = env("LLM_MODEL");
@@ -75,12 +98,18 @@ export function buildStore() {
  * every boot) and for the lexical half of hybrid retrieval.
  */
 export function buildEngine({ documents = [] } = {}) {
-  const embeddings = buildEmbeddings();
-  const store = buildStore();
-  const retriever = new HybridRetriever([
-    new VectorRetriever(embeddings, store),
-    new KeywordRetriever(chunkDocuments(documents)),
-  ]);
+  // RETRIEVAL=keyword skips embeddings entirely (TF-IDF only). Combined with
+  // LLM_PROVIDER=stub this gives a fully offline, keyless smoke test.
+  const keywordOnly = env("RETRIEVAL") === "keyword";
+  const embeddings = keywordOnly ? null : buildEmbeddings();
+  const store = keywordOnly ? null : buildStore();
+
+  const retriever = keywordOnly
+    ? new KeywordRetriever(chunkDocuments(documents))
+    : new HybridRetriever([
+        new VectorRetriever(embeddings, store),
+        new KeywordRetriever(chunkDocuments(documents)),
+      ]);
 
   const engine = new RagEngine({
     retriever,
@@ -88,12 +117,12 @@ export function buildEngine({ documents = [] } = {}) {
     prompt: { topic: env("RAG_TOPIC", "the documents in this knowledge base") },
     guardrailOptions: {
       rate: { max: 30, windowMs: 60_000 },
-      topic: { minTopScore: 0.28 },
+      topic: { minTopScore: keywordOnly ? 0.08 : 0.28 },
       citations: { requireCitation: false },
       pii: { redactOutput: false },
     },
     topK: 5,
-    minScore: 0.2,
+    minScore: keywordOnly ? 0.05 : 0.2,
     onGuardrailEvent: (event) => {
       // Log blocks so you can see what your users are trying to do.
       if (event.action === "block") {
@@ -102,5 +131,10 @@ export function buildEngine({ documents = [] } = {}) {
     },
   });
 
-  return { engine, embeddings, store, ingestor: new Ingestor(embeddings, store) };
+  return {
+    engine,
+    embeddings,
+    store,
+    ingestor: embeddings && store ? new Ingestor(embeddings, store) : null,
+  };
 }

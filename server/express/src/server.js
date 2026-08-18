@@ -31,9 +31,12 @@ const documents = await loadSeedDocuments();
 const { engine, ingestor, store } = buildEngine({ documents });
 
 // The in-memory store is empty on boot, so index the seed docs once.
-if (store.constructor.name === "MemoryVectorStore" && documents.length) {
+// With RETRIEVAL=keyword there is no store or ingestor at all.
+if (ingestor && store?.constructor.name === "MemoryVectorStore" && documents.length) {
   const report = await ingestor.ingest(documents);
   console.log(`Indexed ${report.chunks} chunks from ${report.documents} documents.`);
+} else if (!ingestor) {
+  console.log(`Keyword-only retrieval over ${documents.length} documents (no embeddings).`);
 }
 
 const app = express();
