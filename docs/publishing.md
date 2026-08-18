@@ -27,13 +27,21 @@ Enable 2FA on your npm account (Account → Two-factor authentication → *Autho
 
 ### 2. Claim the `@guardrag` scope
 
-Scoped names need the scope to exist. It's free for public packages:
+A scope is either **your username** or an **organization you belong to**. `@guardrag` is an org name, and orgs can only be created on the website — there is no `npm org create` command (the CLI's `npm org` only adds and removes members of an org that already exists).
+
+1. Sign in at [npmjs.com/login](https://www.npmjs.com/login)
+2. Click your profile picture (top right) → **Add an Organization**
+3. Name it `guardrag` — the org name becomes the scope
+4. Choose the **"Unlimited public packages"** free plan → **Create**
+5. Skip the invite-members step
+
+Verify from the terminal:
 
 ```bash
-npm org create guardrag
+npm org ls guardrag        # should list you as owner
 ```
 
-If you'd rather publish under your username instead of an org scope, see [Changing the scope](#changing-the-scope) below.
+**Alternative — no org needed.** Every npm user gets a personal scope matching their username, so `@mamta-epili/*` works immediately with no setup. If you'd rather go that route, see [Changing the scope](#changing-the-scope) and use `@mamta-epili`. The trade-off is cosmetic: `@guardrag/core` reads like a project, `@mamta-epili/guardrag-core` reads like a personal package.
 
 ---
 
