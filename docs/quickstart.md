@@ -39,11 +39,13 @@ Set `"type": "module"` in `package.json` if you get an import error.
 npm install @guardrag/core @guardrag/react
 ```
 
+Your frontend never holds a key — it calls an endpoint you run. `@guardrag/core`
+enforces this: constructing a provider with a key inside a browser throws.
+
 ```tsx
 import { createRagClient } from "@guardrag/core";
 import { RagChat } from "@guardrag/react";
 
-// Production shape: your server holds the key.
 const client = createRagClient({ url: "/api/rag" });
 
 export default function Support() {

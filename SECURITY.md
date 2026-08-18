@@ -28,7 +28,12 @@ const client = createRagClient({ url: "/api/rag" });
 const engine = new RagEngine({ llm: new OpenAILLM({ apiKey: process.env.LLM_API_KEY }), ... });
 ```
 
-Browser-direct mode (`createRag` with a key in the browser) is intended for two cases only: local development, and tools where the *user* supplies their *own* key knowingly.
+This is enforced, not just advised: `@guardrag/core` throws a `RagError` with code `key_in_browser` if any provider or vector store is constructed with a non-empty API key while `window` and `document` exist. There is no opt-out flag, because an opt-out is the thing that eventually gets copied into production.
+
+Two deliberate exceptions, both of which hold no secret:
+
+- **An empty key is allowed.** `openAICompatible({ baseUrl: "/llm", apiKey: "" })` lets a browser talk to a same-origin gateway that injects credentials server-side.
+- **Non-browser runtimes are unaffected.** Deno, Bun, Cloudflare Workers, Vercel/Netlify edge and Supabase Edge Functions have `fetch` but no `document`, so they are treated as servers — which they are.
 
 ## Server-side checklist
 

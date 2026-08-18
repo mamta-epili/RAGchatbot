@@ -1,5 +1,6 @@
 import type { RetrievedChunk, SearchOptions, VectorRecord, VectorStore } from "../types.js";
 import { assertPresent } from "../util/errors.js";
+import { assertKeyNotInBrowser } from "../util/environment.js";
 import { fetchJson } from "../util/http.js";
 import { round } from "../retrieval/keyword.js";
 
@@ -18,6 +19,7 @@ export class PineconeStore implements VectorStore {
   constructor(private readonly options: PineconeStoreOptions) {
     assertPresent(options.indexHost, "PineconeStore requires an indexHost.");
     assertPresent(options.apiKey, "PineconeStore requires an apiKey.");
+    assertKeyNotInBrowser("PineconeStore", options.apiKey);
     this.base = options.indexHost.replace(/\/$/, "");
   }
 

@@ -1,5 +1,6 @@
 import type { EmbeddingProvider, GenerateRequest, LLMProvider } from "../types.js";
 import { RagError, assertPresent } from "../util/errors.js";
+import { assertKeyNotInBrowser } from "../util/environment.js";
 import { fetchJson, sseStream } from "../util/http.js";
 
 export interface OpenAIOptions {
@@ -26,6 +27,7 @@ export class OpenAILLM implements LLMProvider {
   private readonly base: string;
 
   constructor(private readonly options: OpenAIOptions) {
+    assertKeyNotInBrowser("OpenAILLM", options.apiKey);
     this.model = options.model ?? "gpt-4o-mini";
     this.base = (options.baseUrl ?? "https://api.openai.com/v1").replace(/\/$/, "");
   }
@@ -91,6 +93,7 @@ export class OpenAIEmbeddings implements EmbeddingProvider {
 
   constructor(private readonly options: OpenAIEmbeddingOptions) {
     assertPresent(options.apiKey, "OpenAIEmbeddings requires an apiKey.");
+    assertKeyNotInBrowser("OpenAIEmbeddings", options.apiKey);
     this.model = options.model ?? "text-embedding-3-small";
     this.dimensions = options.dimensions ?? 1536;
     this.base = (options.baseUrl ?? "https://api.openai.com/v1").replace(/\/$/, "");

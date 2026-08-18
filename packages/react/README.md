@@ -27,6 +27,8 @@ export default function Support() {
 }
 ```
 
+`client` here is an HTTP client pointed at your own endpoint — this package never touches a provider key, so nothing secret ends up in your frontend bundle.
+
 Styles are injected automatically — no CSS import, no Tailwind requirement. Theme with CSS variables:
 
 ```tsx

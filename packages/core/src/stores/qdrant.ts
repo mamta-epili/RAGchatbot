@@ -1,5 +1,6 @@
 import type { RetrievedChunk, SearchOptions, VectorRecord, VectorStore } from "../types.js";
 import { assertPresent } from "../util/errors.js";
+import { assertKeyNotInBrowser } from "../util/environment.js";
 import { fetchJson } from "../util/http.js";
 import { round } from "../retrieval/keyword.js";
 
@@ -17,6 +18,7 @@ export class QdrantStore implements VectorStore {
   constructor(private readonly options: QdrantStoreOptions) {
     assertPresent(options.url, "QdrantStore requires a url.");
     assertPresent(options.collection, "QdrantStore requires a collection name.");
+    assertKeyNotInBrowser("QdrantStore", options.apiKey);
     this.base = options.url.replace(/\/$/, "");
   }
 

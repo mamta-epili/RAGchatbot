@@ -27,7 +27,8 @@ That is a working chatbot that answers only from your documents, cites the passa
 
 Most RAG starters are demos: one provider, one database, no safety layer, and the API key sitting in the frontend bundle. GuardRAG is built to be *shipped*:
 
-- **Bring your own everything.** Any LLM (OpenAI, Gemini, Anthropic, or any OpenAI-compatible endpoint including Ollama, Groq and OpenRouter), any vector store (in-memory, Supabase/pgvector, Qdrant, Pinecone), and any backend — or no backend at all in development.
+- **Bring your own everything.** Any LLM (OpenAI, Gemini, Anthropic, or any OpenAI-compatible endpoint including Ollama, Groq and OpenRouter), any vector store (in-memory, Supabase/pgvector, Qdrant, Pinecone), and any backend.
+- **Keys cannot leak into a browser.** The SDK throws if a provider is constructed with a key in a web page, so the insecure shape is unbuildable rather than merely discouraged.
 - **Guardrails as code, not just a prompt.** A system prompt can be argued with. Regex, thresholds and rate limits cannot. Both layers are applied; see [Guardrails](docs/guardrails.md).
 - **Refuses off-topic questions structurally.** If retrieval finds nothing similar enough, the question is outside the knowledge base and the bot declines *before* the model is called. No hallucinated answers, no wasted tokens.
 - **Answers are auditable.** Every claim carries a `[n]` citation that maps to a retrieved passage, rendered as a clickable chip in the UI.
@@ -43,9 +44,9 @@ Most RAG starters are demos: one provider, one database, no safety layer, and th
 
 Reference implementations live in [`server/`](server) (Express + Supabase Edge Function) and [`examples/`](examples).
 
-## The two ways to run it
+## How it fits together
 
-**Backend mode — use this in production.** Your server holds the keys and runs the pipeline; the browser only sees questions and answers.
+**Browser → your server.** The browser holds nothing secret; it only sees questions and answers.
 
 ```ts
 import { createRagClient } from "@guardrag/core";
@@ -55,17 +56,19 @@ const client = createRagClient({ url: "/api/rag" });
 
 A ready-made server is in [`server/express`](server/express) — `POST /api/rag` and an SSE `POST /api/rag/stream`.
 
-**Browser-direct mode — for local development and demos.** The user supplies their own key and the whole pipeline runs client-side.
+**Server-side pipeline.** `createRag` builds the engine wherever your code runs — a Node server, a CLI, a Supabase Edge Function, a Cloudflare Worker:
 
 ```ts
+import { createRag } from "@guardrag/core";
+
 const { client, ready } = createRag({
-  llm: { provider: "gemini", apiKey: userProvidedKey },
+  llm: { provider: "gemini", apiKey: process.env.LLM_API_KEY },
   documents,
 });
 await ready;
 ```
 
-> Anything bundled into frontend JavaScript is public. Browser-direct mode is for prototypes and for tools where the *user* pastes their *own* key — never for a key you pay for.
+> **Keys cannot be used in a browser, by design.** Constructing any provider or store with an API key inside a browser throws immediately. Frontend bundlers inline every `VITE_*` / `NEXT_PUBLIC_*` value into the JavaScript your users download, so such a key would be public — and scraped keys get abused within hours. Browsers use `createRagClient({ url })`; there is no flag to override this.
 
 ## How the pipeline works
 

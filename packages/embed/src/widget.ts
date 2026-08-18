@@ -1,27 +1,24 @@
 import {
-  createRag,
   createRagClient,
   type AskResult,
   type ChatMessage,
   type RagClient,
   type RetrievedChunk,
-  type SourceDocument,
 } from "@guardrag/core";
 import { WIDGET_CSS } from "./css.js";
 
 export interface WidgetConfig {
-  /** Your backend endpoint. Preferred: keys stay on your server. */
+  /**
+   * URL of your own endpoint that runs the RAG pipeline and returns an
+   * `AskResult`. Required unless you pass a `client`.
+   *
+   * The widget deliberately cannot hold a provider API key: everything in a web
+   * page is public, so the key must live on your server. See
+   * `server/express` in the repository for a ready-made endpoint.
+   */
   endpoint?: string;
+  /** Extra request headers, e.g. a session token for your own API. */
   headers?: Record<string, string>;
-  /** Browser-direct mode (demos only — the key is visible to visitors). */
-  provider?: "gemini" | "openai" | "anthropic" | "openai-compatible";
-  apiKey?: string;
-  model?: string;
-  baseUrl?: string;
-  /** Documents for browser-direct mode, or a URL returning `SourceDocument[]`. */
-  documents?: SourceDocument[];
-  documentsUrl?: string;
-  topic?: string;
   title?: string;
   subtitle?: string;
   placeholder?: string;
@@ -60,6 +57,9 @@ function withCitations(text: string): string {
  * `<rag-chat>` — a framework-free chat widget in a shadow root, so host page CSS
  * can never break it and its own CSS can never leak out.
  *
+ * The widget never holds a provider key — it only talks to your endpoint, so
+ * nothing secret is ever present in the page.
+ *
  * ```html
  * <script type="module" src="https://cdn.jsdelivr.net/npm/@guardrag/embed/dist/guardrag.global.js"></script>
  * <rag-chat endpoint="/api/rag" title="Ask the docs"></rag-chat>
@@ -67,7 +67,7 @@ function withCitations(text: string): string {
  */
 export class RagChatElement extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["endpoint", "title", "subtitle", "placeholder", "greeting", "theme", "topic", "launcher"];
+    return ["endpoint", "title", "subtitle", "placeholder", "greeting", "theme", "launcher"];
   }
 
   private root: ShadowRoot;
@@ -116,13 +116,6 @@ export class RagChatElement extends HTMLElement {
     };
     return {
       endpoint: attr("endpoint"),
-      provider: attr("provider") as WidgetConfig["provider"],
-      apiKey: attr("api-key"),
-      model: attr("model"),
-      baseUrl: attr("base-url"),
-      documentsUrl: attr("documents-url"),
-      documents: json<SourceDocument[]>("documents"),
-      topic: attr("topic"),
       title: attr("title") ?? "Ask the docs",
       subtitle: attr("subtitle"),
       placeholder: attr("placeholder") ?? "Ask a question…",
@@ -144,36 +137,6 @@ export class RagChatElement extends HTMLElement {
     }
     if (c.endpoint) {
       this.client = createRagClient({ url: c.endpoint, headers: c.headers });
-      return;
-    }
-    if (c.provider && c.apiKey) {
-      this.ready = (async () => {
-        const documents = c.documents ?? (c.documentsUrl ? await this.loadDocuments(c.documentsUrl) : []);
-        const { client, ready } = createRag({
-          llm: {
-            provider: c.provider as "openai",
-            apiKey: c.apiKey as string,
-            model: c.model,
-            baseUrl: c.baseUrl,
-            allowBrowser: true,
-          },
-          embeddings: c.provider === "anthropic" ? false : undefined,
-          documents,
-          prompt: { topic: c.topic },
-        });
-        await ready;
-        this.client = client;
-        this.render();
-      })();
-    }
-  }
-
-  private async loadDocuments(url: string): Promise<SourceDocument[]> {
-    try {
-      const res = await fetch(url);
-      return (await res.json()) as SourceDocument[];
-    } catch {
-      return [];
     }
   }
 
@@ -188,7 +151,8 @@ export class RagChatElement extends HTMLElement {
     if (!this.client) {
       this.turns.push({
         role: "assistant",
-        content: "This widget is not configured. Set an `endpoint`, or a `provider` plus `api-key`.",
+        content:
+          "This widget is not configured. Set an `endpoint` attribute pointing at your own RAG endpoint.",
         blocked: true,
       });
       this.render();

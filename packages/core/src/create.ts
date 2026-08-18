@@ -31,8 +31,6 @@ export interface ProviderConfig {
   embeddingDimensions?: number;
   /** Override the API host — proxies, Azure, Ollama, Groq, OpenRouter. */
   baseUrl?: string;
-  /** Needed only when calling Anthropic directly from a browser. */
-  allowBrowser?: boolean;
 }
 
 export interface CreateRagOptions {
@@ -81,7 +79,6 @@ function buildLLM(config: ProviderConfig): LLMProvider {
         apiKey: config.apiKey,
         model: config.model,
         baseUrl: config.baseUrl,
-        allowBrowser: config.allowBrowser,
       });
     case "openai":
     case "openai-compatible":
@@ -123,6 +120,10 @@ const isProviderConfig = (v: unknown): v is ProviderConfig =>
 
 /**
  * One-call setup covering the common cases.
+ *
+ * **Server-side only.** This builds the full pipeline, which means it holds your
+ * provider key — constructing it in a browser throws. Browsers should use
+ * `createRagClient({ url })` to reach a server that calls this.
  *
  * ```ts
  * const { client, ready } = createRag({

@@ -1,5 +1,6 @@
 import type { RetrievedChunk, SearchOptions, VectorRecord, VectorStore } from "../types.js";
 import { assertPresent } from "../util/errors.js";
+import { assertKeyNotInBrowser } from "../util/environment.js";
 import { fetchJson } from "../util/http.js";
 import { round } from "../retrieval/keyword.js";
 
@@ -45,6 +46,8 @@ export class SupabaseVectorStore implements VectorStore {
   constructor(private readonly options: SupabaseVectorStoreOptions) {
     assertPresent(options.url, "SupabaseVectorStore requires a project url.");
     assertPresent(options.apiKey, "SupabaseVectorStore requires an apiKey.");
+    // The service-role key bypasses RLS entirely, so it must never reach a browser.
+    assertKeyNotInBrowser("SupabaseVectorStore", options.apiKey);
     this.base = options.url.replace(/\/$/, "");
     this.table = options.table ?? "chunks";
     this.matchFn = options.matchFunction ?? "match_chunks";

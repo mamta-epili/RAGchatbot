@@ -1,5 +1,6 @@
 import type { EmbeddingProvider, GenerateRequest, LLMProvider } from "../types.js";
 import { RagError, assertPresent } from "../util/errors.js";
+import { assertKeyNotInBrowser } from "../util/environment.js";
 import { fetchJson } from "../util/http.js";
 import { l2normalize } from "../util/vector.js";
 
@@ -21,6 +22,7 @@ export class GeminiLLM implements LLMProvider {
 
   constructor(private readonly options: GeminiOptions) {
     assertPresent(options.apiKey, "GeminiLLM requires an apiKey.");
+    assertKeyNotInBrowser("GeminiLLM", options.apiKey);
     this.model = options.model ?? "gemini-2.5-flash";
     this.base = options.baseUrl ?? BASE;
   }
@@ -111,6 +113,7 @@ export class GeminiEmbeddings implements EmbeddingProvider {
 
   constructor(private readonly options: GeminiEmbeddingOptions) {
     assertPresent(options.apiKey, "GeminiEmbeddings requires an apiKey.");
+    assertKeyNotInBrowser("GeminiEmbeddings", options.apiKey);
     this.model = options.model ?? "gemini-embedding-001";
     this.dimensions = options.dimensions ?? 1536;
     this.base = options.baseUrl ?? BASE;

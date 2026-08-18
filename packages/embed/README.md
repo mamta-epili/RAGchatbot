@@ -2,6 +2,8 @@
 
 A `<rag-chat>` custom element that adds a grounded RAG chatbot to any website — no framework, no build step. Rendered in a shadow root, so host page CSS can't break it and its styles can't leak.
 
+**It holds no API key.** The widget only talks to an endpoint you run, which owns the provider key and executes the pipeline. There is no attribute for a key, because anything in a web page is readable by every visitor.
+
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/npm/@guardrag/embed/dist/guardrag.global.js"></script>
 
@@ -20,15 +22,13 @@ A `<rag-chat>` custom element that adds a grounded RAG chatbot to any website �
 
 | Attribute | Purpose |
 | --- | --- |
-| `endpoint` | Your backend URL. **Preferred** — keys stay on your server. |
-| `headers` | JSON object of extra request headers, e.g. auth. |
-| `provider` / `api-key` / `model` / `base-url` | Browser-direct mode. Demos only: the key is visible to visitors. |
-| `documents` / `documents-url` | Knowledge base for browser-direct mode (inline JSON, or a URL returning `SourceDocument[]`). |
+| `endpoint` | **Required.** URL of your own endpoint that runs the pipeline. |
+| `headers` | JSON object of extra request headers, e.g. a session token. |
 | `title`, `subtitle`, `placeholder`, `greeting`, `disclaimer` | Copy. |
 | `suggestions` | Starter questions, `|`-separated or a JSON array. |
 | `theme` | `light`, `dark` or `auto`. |
 | `show-sources` | `false` to hide the retrieved-passage panel. |
-| `topic` | What the bot is allowed to discuss (browser-direct mode). |
+| `launcher` | Render as a floating bubble instead of an inline panel. |
 
 ## Programmatic use
 

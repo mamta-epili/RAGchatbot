@@ -29,6 +29,7 @@ export {
 } from "./prompt.js";
 
 export { RagError } from "./util/errors.js";
+export { assertKeyNotInBrowser, isBrowser } from "./util/environment.js";
 export { cosineSimilarity, l2normalize } from "./util/vector.js";
 
 export type {

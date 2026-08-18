@@ -1,5 +1,6 @@
 import type { GenerateRequest, LLMProvider } from "../types.js";
 import { assertPresent } from "../util/errors.js";
+import { assertKeyNotInBrowser } from "../util/environment.js";
 import { fetchJson, sseStream } from "../util/http.js";
 
 export interface AnthropicOptions {
@@ -7,11 +8,6 @@ export interface AnthropicOptions {
   model?: string;
   baseUrl?: string;
   version?: string;
-  /**
-   * Required when calling Anthropic straight from a browser. Only do this in
-   * local demos — a key shipped to a browser is a public key.
-   */
-  allowBrowser?: boolean;
   headers?: Record<string, string>;
 }
 
@@ -23,6 +19,7 @@ export class AnthropicLLM implements LLMProvider {
 
   constructor(private readonly options: AnthropicOptions) {
     assertPresent(options.apiKey, "AnthropicLLM requires an apiKey.");
+    assertKeyNotInBrowser("AnthropicLLM", options.apiKey);
     this.model = options.model ?? "claude-sonnet-5";
     this.base = (options.baseUrl ?? "https://api.anthropic.com/v1").replace(/\/$/, "");
   }
@@ -31,7 +28,6 @@ export class AnthropicLLM implements LLMProvider {
     return {
       "x-api-key": this.options.apiKey,
       "anthropic-version": this.options.version ?? "2023-06-01",
-      ...(this.options.allowBrowser ? { "anthropic-dangerous-direct-browser-access": "true" } : {}),
       ...this.options.headers,
     };
   }

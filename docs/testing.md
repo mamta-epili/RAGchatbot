@@ -141,7 +141,7 @@ npm run build -w @guardrag/embed
 open packages/embed/demo.html      # macOS; or just double-click it
 ```
 
-The demo page uses browser-direct mode (paste a key), but you can also edit it to `configure({ endpoint: "http://localhost:8787/api/rag" })` to test it keylessly against the stub server.
+The demo page points at `http://localhost:8787/api/rag`, so it works against the stub server from the previous step with no key involved.
 
 ## Stage 4 — With a real model (first spend)
 

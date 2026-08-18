@@ -2,6 +2,11 @@
 
 Everything is an interface, so "bring your own" is the default rather than a feature.
 
+Every adapter on this page holds a credential, so all of them must be constructed
+**server-side** — in Node, Deno, Bun, a Worker or an edge function. Doing it in a
+browser throws a `RagError` with code `key_in_browser`. Browsers use
+`createRagClient({ url })` to reach a server that owns these objects.
+
 ## LLM providers
 
 | Provider | Class | Default model | Streaming |

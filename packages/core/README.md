@@ -8,6 +8,8 @@ Zero runtime dependencies — just `fetch`. Works in Node 18+, Deno, Bun, edge r
 npm install @guardrag/core
 ```
 
+Run it on a server — the SDK throws if a key is used inside a browser.
+
 ```ts
 import { createRag } from "@guardrag/core";
 
@@ -28,10 +30,11 @@ const { answer, retrieved, blocked } = await client.ask({ question: "How long is
 - **Retrieval:** dense, TF-IDF keyword (no API key needed), or hybrid with reciprocal-rank fusion.
 - **Guardrails:** content safety, prompt-injection defence, PII redaction, rate limiting, and a grounding gate that refuses off-topic questions before the model is called.
 - **Citations:** passages are numbered and the answer must reference them as `[n]`.
+- **Keys can't leak client-side:** constructing a provider or store with an API key inside a browser throws, with no override flag.
 
-## Production shape
+## In the browser
 
-Keep keys on your server and point the browser at it:
+Browsers get a client that holds no secret, and talk to the server above:
 
 ```ts
 import { createRagClient } from "@guardrag/core";

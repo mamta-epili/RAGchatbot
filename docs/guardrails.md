@@ -135,7 +135,7 @@ Be clear-eyed about the limits:
 
 - **Regex lists miss things.** They catch obvious abuse in English (with some Hindi/Hinglish coverage). A determined user, another language, or unusual spelling can get through. For high-risk deployments, add a moderation API pass as shown above.
 - **They can false-positive.** Patterns are word-boundary anchored to avoid the classic "Scunthorpe problem", but a medical or legal knowledge base will need `disableCategories` or a narrower rule set.
-- **Client-side guardrails are advisory.** In browser-direct mode a user can bypass them with devtools. Anything that must hold — rate limits, content policy, spend caps — belongs on your server.
+- **Guardrails must run where the user cannot reach them.** They execute inside the engine, so run the engine on your server. Anything that must hold — rate limits, content policy, spend caps — is only real if the user cannot edit the code enforcing it.
 - **The grounding gate depends on retrieval quality.** Bad chunking produces bad thresholds.
 
 ## Testing your configuration

@@ -8,7 +8,9 @@ import { RagChatElement, defineRagChat, type WidgetConfig } from "./widget.js";
 
 export { RagChatElement, defineRagChat, type WidgetConfig };
 export { WIDGET_CSS } from "./css.js";
-export { createRag, createRagClient } from "@guardrag/core";
+// Only the HTTP client is re-exported: a browser bundle must never construct
+// a provider with an API key. Use @guardrag/core on your server for that.
+export { createRagClient } from "@guardrag/core";
 
 /** Create and mount a widget imperatively. */
 export function mountRagChat(
