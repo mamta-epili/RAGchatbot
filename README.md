@@ -105,7 +105,7 @@ The reference server has an offline mode that stubs the model and uses keyword r
 
 ```bash
 npm install
-npm test                  # 51 tests, no keys needed
+npm test                  # 75 tests, no keys needed
 npm run demo:guardrails   # watch every guardrail fire
 
 cd server/express && LLM_PROVIDER=stub RETRIEVAL=keyword npm start
@@ -133,7 +133,7 @@ Full walkthrough, including what to verify at each stage: [docs/testing.md](docs
 
 ```bash
 npm install
-npm test          # 51 unit tests, no API keys needed
+npm test          # 75 unit tests, no API keys needed
 npm run typecheck
 npm run build     # builds all three packages
 ```

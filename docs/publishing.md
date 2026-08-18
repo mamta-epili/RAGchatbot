@@ -42,7 +42,7 @@ If you'd rather publish under your username instead of an org scope, see [Changi
 ### 3. Verify everything from a clean state
 
 ```bash
-npm run release          # clean → typecheck → 51 tests → build all three
+npm run release          # clean → typecheck → 75 tests → build all three
 ```
 
 Do not skip this. `release` deletes `dist/` first, so it catches the classic mistake of publishing a stale build.

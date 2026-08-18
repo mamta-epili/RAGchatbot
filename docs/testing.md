@@ -19,8 +19,8 @@ npm test
 Expect:
 
 ```
-Test Files  5 passed (5)
-     Tests  51 passed (51)
+Test Files  6 passed (6)
+     Tests  75 passed (75)
 ```
 
 This covers chunking, TF-IDF and hybrid retrieval, the in-memory store, every guardrail, the engine pipeline and the HTTP client. Providers are stubbed, so no network access is needed.
