@@ -8,3 +8,6 @@ coverage/
 *.log
 .vite/
 tsup.config.bundled_*.mjs
+
+# npm pack output
+*.tgz

@@ -4,6 +4,7 @@
  *
  *   npm run ingest
  */
+import "./env.js"; // must come first: populates process.env from .env
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -25,6 +26,6 @@ const report = await new Ingestor(embeddings, store).ingest(documents, {
 });
 
 console.log(`\nDone. ${report.chunks} chunks from ${report.documents} documents.`);
-if (store.constructor.name === "MemoryVectorStore") {
+if (store.name === "memory") {
   console.warn("Note: VECTOR_STORE=memory is not persistent — set a real store before ingesting for production.");
 }

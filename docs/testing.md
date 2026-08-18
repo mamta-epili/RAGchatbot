@@ -192,9 +192,10 @@ The tarball should contain `dist/`, `README.md`, `LICENSE` and `package.json` â€
 Then install the tarball into a throwaway project, exactly as a user would:
 
 ```bash
+REPO=$(pwd)                            # capture the repo root before leaving it
 mkdir /tmp/consumer && cd /tmp/consumer && npm init -y
 npm pkg set type=module
-npm install /path/to/RAGchatbot/guardrag-core-0.1.0.tgz
+npm install "$REPO/guardrag-core-0.1.0.tgz"
 ```
 
 ```js

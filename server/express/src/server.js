@@ -8,6 +8,7 @@
  * Keys live here, never in the browser. Point the SDK at it with:
  *   createRagClient({ url: "http://localhost:8787/api/rag" })
  */
+import "./env.js"; // must come first: populates process.env from .env
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -32,7 +33,7 @@ const { engine, ingestor, store } = buildEngine({ documents });
 
 // The in-memory store is empty on boot, so index the seed docs once.
 // With RETRIEVAL=keyword there is no store or ingestor at all.
-if (ingestor && store?.constructor.name === "MemoryVectorStore" && documents.length) {
+if (ingestor && store?.name === "memory" && documents.length) {
   const report = await ingestor.ingest(documents);
   console.log(`Indexed ${report.chunks} chunks from ${report.documents} documents.`);
 } else if (!ingestor) {

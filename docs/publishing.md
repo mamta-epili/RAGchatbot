@@ -1,79 +1,186 @@
 # Publishing to npm
 
-The packages are published under the `@guardrag` scope. Change that to your own scope before your first release.
+Three packages ship from this repo:
 
-## 1. Rename the scope
+| Package | Depends on | Publish order |
+| --- | --- | --- |
+| `@guardrag/core` | nothing | **1st** |
+| `@guardrag/react` | `@guardrag/core@0.1.0` (exact) | 2nd |
+| `@guardrag/embed` | `@guardrag/core@0.1.0` (exact) | 3rd |
+
+Core must go first — the other two pin it exactly, so npm cannot resolve them until it exists.
+
+`examples/*` and `server/express` are `"private": true`, so they can never be published by accident.
+
+---
+
+## One-time setup
+
+### 1. Create an npm account and log in
 
 ```bash
-# from the repo root — replace `@guardrag` with your npm username or org
-grep -rl "@guardrag" --exclude-dir=node_modules --exclude-dir=dist . \
-  | xargs sed -i '' 's|@guardrag|@your-scope|g'   # macOS
-# Linux: xargs sed -i 's|@guardrag|@your-scope|g'
+npm login          # opens a browser
+npm whoami         # should print your username
 ```
 
-Then `npm install` to relink the workspaces, and `npm test` to confirm nothing broke.
+Enable 2FA on your npm account (Account → Two-factor authentication → *Authorization and writes*). It's the single most effective protection against a stolen token republishing your package.
 
-Scoped names are free and avoid collisions; `@your-scope/core` is available as long as you own the scope. To publish unscoped instead (`my-rag-core`), also remove the `publishConfig.access` blocks.
+### 2. Claim the `@guardrag` scope
 
-## 2. Check availability
+Scoped names need the scope to exist. It's free for public packages:
 
 ```bash
-npm view @your-scope/core   # a 404 means it's free
+npm org create guardrag
 ```
 
-## 3. Log in and create the org if needed
+If you'd rather publish under your username instead of an org scope, see [Changing the scope](#changing-the-scope) below.
+
+---
+
+## Releasing
+
+### 3. Verify everything from a clean state
 
 ```bash
-npm login
-npm org create your-scope    # only if the scope is an organisation, not your username
+npm run release          # clean → typecheck → 51 tests → build all three
 ```
 
-## 4. Release
+Do not skip this. `release` deletes `dist/` first, so it catches the classic mistake of publishing a stale build.
+
+### 4. Inspect what will actually ship
 
 ```bash
-npm run release   # clean → typecheck → test → build
+npm pack --workspace packages/core --dry-run
+```
 
+Expected — nothing else:
+
+```
+LICENSE  README.md  package.json
+dist/index.js   dist/index.cjs   dist/index.d.ts   dist/index.d.cts   (+ .map files)
+```
+
+If you see `src/`, `test/`, `.env` or `tsconfig.json`, stop and fix the `files` array before publishing. **A published version can never be edited or truly deleted** — only deprecated and superseded.
+
+### 5. Publish, in order
+
+```bash
 npm publish --workspace packages/core  --access public
 npm publish --workspace packages/react --access public
 npm publish --workspace packages/embed --access public
 ```
 
-Publish `core` first: the other two depend on it by exact version.
+With 2FA on, each command prompts for a one-time code. `--access public` is required the first time a scoped package is published; without it npm assumes private and rejects the publish on a free account.
 
-## 5. Version bumps
-
-All three packages share a version, and react/embed pin core exactly:
+### 6. Confirm
 
 ```bash
-npm version 0.1.1 --workspaces --include-workspace-root
-# then update the "@your-scope/core": "0.1.1" dependency in react and embed
+npm view @guardrag/core version
 ```
 
-Follow semver honestly — this is a security-relevant library, and downstream users need to trust a patch release is a patch.
+Then look at https://www.npmjs.com/package/@guardrag/core — README, links and keywords should render. Allow a minute for the search index.
 
-## 6. Automate it
-
-[`.github/workflows/release.yml`](../.github/workflows/release.yml) publishes all three packages when you push a `v*` tag. Add an automation token as the `NPM_TOKEN` repository secret, then:
+### 7. Tag the release in git
 
 ```bash
-git tag v0.1.0 && git push origin v0.1.0
+git tag v0.1.0
+git push origin main --tags
 ```
 
-## Pre-publish checklist
+---
 
-- [ ] `npm run release` passes locally
-- [ ] `README.md` exists in each package (npm renders it on the package page)
-- [ ] `files` in each `package.json` lists only `dist` and docs — no source, no tests
-- [ ] `repository`, `homepage` and `bugs` fields point at your GitHub repo
-- [ ] `LICENSE` is present at the root and copied into each package
-- [ ] No `.env`, keys or customer data anywhere in the tree (`npm pack --dry-run` to see exactly what ships)
-- [ ] `README` examples use *your* published package names
-
-## Publishing a beta
+## Using it in your own project
 
 ```bash
-npm version 0.2.0-beta.0 --workspaces --include-workspace-root
+npm install @guardrag/core @guardrag/react
+```
+
+**Production shape** — your server holds the key:
+
+```tsx
+import { createRagClient } from "@guardrag/core";
+import { RagChat } from "@guardrag/react";
+
+const client = createRagClient({ url: "/api/rag" });
+
+export default function Support() {
+  return <div style={{ height: 560 }}><RagChat client={client} title="Ask the docs" /></div>;
+}
+```
+
+For the `/api/rag` endpoint, copy `server/express` out of this repo, or deploy the Supabase Edge Function in `server/supabase`.
+
+**Any website, no build step:**
+
+```html
+<script type="module" src="https://cdn.jsdelivr.net/npm/@guardrag/embed/dist/guardrag.global.js"></script>
+<rag-chat endpoint="/api/rag" launcher></rag-chat>
+```
+
+jsDelivr and unpkg serve published packages automatically — no extra deployment step.
+
+---
+
+## Subsequent releases
+
+Keep all three versions in lockstep; it makes the exact `core` pin trivial to reason about.
+
+```bash
+npm version 0.1.1 --workspaces --include-workspace-root --no-git-tag-version
+```
+
+Then bump the `"@guardrag/core": "0.1.1"` dependency inside `packages/react/package.json` and `packages/embed/package.json` to match, run `npm install` to refresh the lockfile, and repeat steps 3–7.
+
+Semver, honestly — this library sits in a security-relevant path, so a patch release must be safe to take blindly:
+
+- **patch** (0.1.1) — bug fix, new guardrail pattern, no API change
+- **minor** (0.2.0) — new adapter, new option, backwards compatible
+- **major** (1.0.0) — renamed or removed anything public, or a default that changes behaviour
+
+Adding a guardrail *rule* is a patch. Changing a default *threshold* is minor at least — it changes what gets blocked in someone's production app.
+
+### Publishing a beta
+
+```bash
+npm version 0.2.0-beta.0 --workspaces --include-workspace-root --no-git-tag-version
 npm publish --workspace packages/core --access public --tag beta
 ```
 
-Users opt in with `npm install @your-scope/core@beta`; `latest` stays untouched.
+Users opt in with `npm install @guardrag/core@beta`; `latest` is untouched.
+
+### Automating it
+
+[`.github/workflows/release.yml`](../.github/workflows/release.yml) publishes all three when you push a `v*` tag. Create an npm **automation** token (Access Tokens → Generate → Automation — it bypasses 2FA, which interactive tokens can't do in CI), add it as the `NPM_TOKEN` repository secret, then:
+
+```bash
+git tag v0.1.1 && git push origin v0.1.1
+```
+
+To get npm's "verified provenance" badge, add `--provenance` to each publish step in that workflow. It only works from CI, which is the point: it cryptographically links the tarball to the commit and workflow that built it.
+
+---
+
+## Changing the scope
+
+To publish under your username (`@mamta-epili/core`) or unscoped (`guardrag-core`):
+
+```bash
+# macOS
+grep -rl "@guardrag" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git . \
+  | xargs sed -i '' 's|@guardrag|@your-scope|g'
+```
+
+Then `npm install` to relink workspaces and `npm test` to confirm nothing broke. For unscoped names, also delete the `publishConfig.access` blocks and check availability first with `npm view <name>`.
+
+---
+
+## If something goes wrong
+
+| Problem | Fix |
+| --- | --- |
+| `402 Payment Required` | Missing `--access public` on a scoped package. |
+| `403 Forbidden` | Name taken, or you don't own the scope — run `npm org create guardrag`. |
+| `404 Not Found` on `@guardrag/react` install | You published react before core. Publish core, then republish react as `0.1.1`. |
+| `EOTP` | 2FA code required; re-run and enter the code from your authenticator. |
+| Published a mistake | Within 72 hours: `npm unpublish @guardrag/core@0.1.0`. After that, publish a fixed version and `npm deprecate @guardrag/core@0.1.0 "use 0.1.1"`. Never delete and re-publish the same version number — installs that cached it will break. |
+| `dist/` missing from the tarball | You ran `npm publish` without building. Always go through `npm run release`. |
