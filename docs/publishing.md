@@ -187,7 +187,7 @@ Then `npm install` to relink workspaces and `npm test` to confirm nothing broke.
 | Problem | Fix |
 | --- | --- |
 | `402 Payment Required` | Missing `--access public` on a scoped package. |
-| `403 Forbidden` | Name taken, or you don't own the scope — run `npm org create guardrag`. |
+| `403 Forbidden` | Name taken, or you do not own the scope — create the `guardrag` org on npmjs.com (step 2). |
 | `404 Not Found` on `@guardrag/react` install | You published react before core. Publish core, then republish react as `0.1.1`. |
 | `EOTP` | 2FA code required; re-run and enter the code from your authenticator. |
 | Published a mistake | Within 72 hours: `npm unpublish @guardrag/core@0.1.0`. After that, publish a fixed version and `npm deprecate @guardrag/core@0.1.0 "use 0.1.1"`. Never delete and re-publish the same version number — installs that cached it will break. |
