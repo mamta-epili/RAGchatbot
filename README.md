@@ -32,7 +32,7 @@ Most RAG starters are demos: one provider, one database, no safety layer, and th
 - **Guardrails as code, not just a prompt.** A system prompt can be argued with. Regex, thresholds and rate limits cannot. Both layers are applied; see [Guardrails](docs/guardrails.md).
 - **Refuses off-topic questions structurally.** If retrieval finds nothing similar enough, the question is outside the knowledge base and the bot declines *before* the model is called. No hallucinated answers, no wasted tokens.
 - **Answers are auditable.** Every claim carries a `[n]` citation that maps to a retrieved passage, rendered as a clickable chip in the UI.
-- **No runtime dependencies in the core.** Just `fetch`. Runs in Node 18+, Deno, Bun, edge functions and browsers.
+- **No runtime dependencies in the core.** Just `fetch`. Runs in Node 20+, Deno, Bun, edge functions and browsers.
 
 ## Packages
 
