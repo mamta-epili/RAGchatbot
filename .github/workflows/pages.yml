@@ -1,0 +1,55 @@
+name: Deploy demo to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "demo/**"
+      - "packages/core/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+# Only the demo directory is published. No secrets are used by this workflow,
+# because the demo holds no API key — it runs retrieval and guardrails locally
+# and answers extractively.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Rebuild the vendored bundle so the hosted demo always matches main.
+      - run: npm run demo:vendor
+      - name: Fail if a credential ever ends up in the demo
+        run: |
+          if grep -rIEq 'eyJhbGciOiJIUzI1NiIs|AIza[0-9A-Za-z_-]{30,}|sk-[A-Za-z0-9]{32,}|sk-ant-' demo/; then
+            echo "::error::A credential-shaped string was found in demo/. Refusing to publish."
+            exit 1
+          fi
+          echo "demo/ contains no credential-shaped strings"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: demo
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

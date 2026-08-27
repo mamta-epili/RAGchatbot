@@ -4,6 +4,8 @@ A `<rag-chat>` custom element that adds a grounded RAG chatbot to any website �
 
 **It holds no API key.** The widget only talks to an endpoint you run, which owns the provider key and executes the pipeline. There is no attribute for a key, because anything in a web page is readable by every visitor.
 
+**[▶ Live demo](https://mamta-epili.github.io/RAGchatbot/)** — no API key required.
+
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/npm/@guardrag/embed/dist/guardrag.global.js"></script>
 

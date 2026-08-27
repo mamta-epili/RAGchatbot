@@ -18,7 +18,9 @@
     "release": "npm run clean && npm run typecheck && npm test && npm run build",
     "demo:guardrails": "node examples/node-ingest/guardrail-demo.js",
     "demo:server": "npm run dev --workspace guardrag-server-example",
-    "demo:web": "npm run dev --workspace guardrag-example-react"
+    "demo:web": "npm run dev --workspace guardrag-example-react",
+    "demo:vendor": "npm run build --workspace packages/core && cp packages/core/dist/index.js demo/vendor/guardrag-core.js",
+    "demo": "npm run demo:vendor && npx --yes serve demo -l 4173"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
@@ -30,5 +32,9 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "dependencies": {
+    "@guardrag/core": "^0.1.1",
+    "@guardrag/react": "^0.1.1"
   }
 }

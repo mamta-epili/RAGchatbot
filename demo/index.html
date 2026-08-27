@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GuardRAG — live demo (no API key)</title>
+    <meta name="description" content="Live demo of GuardRAG: a RAG chatbot SDK whose guardrails run in code. Runs entirely in your browser with no API key." />
+    <style>
+      :root {
+        --bg: #0f1115; --panel: #151821; --fg: #e8eaed; --muted: #9aa0a6;
+        --border: #262a33; --accent: #6ea8fe; --ok: #4ade80; --block: #fb923c;
+        --user: #2563eb; --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      @media (prefers-color-scheme: light) {
+        :root { --bg:#fbfbfd; --panel:#fff; --fg:#12141a; --muted:#5f6368; --border:#e3e5ea; --accent:#1a56db; }
+      }
+      * { box-sizing: border-box; }
+      body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 40px 20px 80px; }
+      h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -0.02em; }
+      .tag { color: var(--muted); margin: 0 0 22px; }
+      .tag a { color: var(--accent); }
+      .banner {
+        display:flex; gap:12px; align-items:flex-start; background:var(--panel);
+        border:1px solid var(--border); border-left:3px solid var(--ok);
+        border-radius:10px; padding:14px 16px; margin-bottom:26px; font-size:14px;
+      }
+      .banner code { font-family:var(--mono); font-size:12px; background:rgba(127,127,127,.14); padding:2px 5px; border-radius:4px; }
+      .grid { display:grid; grid-template-columns: 1.25fr 1fr; gap:20px; }
+      @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+      .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+      .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted);
+        margin:0; padding:14px 16px; border-bottom:1px solid var(--border); }
+      #probes { display:flex; flex-wrap:wrap; gap:8px; padding:14px 16px; }
+      .probe { background:transparent; color:var(--fg); border:1px solid var(--border); border-radius:999px;
+        padding:7px 13px; font:inherit; font-size:13px; cursor:pointer; display:inline-flex; gap:7px; align-items:center; }
+      .probe:hover { border-color: var(--accent); }
+      .probe.ok { border-left:3px solid var(--ok); }
+      .probe.block, .probe.rewrite { border-left:3px solid var(--block); }
+      .why { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; }
+      #log { height:430px; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:12px; }
+      .row { display:flex; }
+      .row.user { justify-content:flex-end; }
+      .bubble { max-width:82%; padding:10px 14px; border-radius:14px; background:rgba(127,127,127,.13); }
+      .row.user .bubble { background:var(--user); color:#fff; border-bottom-right-radius:4px; }
+      .row.bot .bubble { border-bottom-left-radius:4px; }
+      .row.blocked .bubble { background:rgba(251,146,60,.14); border:1px solid rgba(251,146,60,.4); }
+      .cite { background:var(--accent); color:#fff; border-radius:4px; padding:1px 5px; font-size:11px; margin-left:2px; }
+      .flag { margin-top:8px; font-size:12px; color:var(--block); }
+      .sources { margin-top:10px; font-size:13px; }
+      .sources summary { cursor:pointer; color:var(--muted); font-size:12px; }
+      .src { margin-top:8px; padding-left:10px; border-left:2px solid var(--border); color:var(--muted); }
+      .src b { color:var(--fg); font-weight:600; }
+      form { display:flex; gap:8px; padding:12px 16px; border-top:1px solid var(--border); }
+      input[type=text] { flex:1; background:var(--bg); color:var(--fg); border:1px solid var(--border);
+        border-radius:9px; padding:10px 12px; font:inherit; }
+      input[type=text]:focus { outline:2px solid var(--accent); outline-offset:-1px; }
+      button[type=submit] { background:var(--accent); color:#fff; border:0; border-radius:9px;
+        padding:0 18px; font:inherit; font-weight:600; cursor:pointer; }
+      #trace { padding:6px 16px 16px; font-size:13px; }
+      #trace table { width:100%; border-collapse:collapse; }
+      #trace td { padding:6px 4px; border-bottom:1px solid var(--border); vertical-align:top; }
+      #trace td:first-child { font-family:var(--mono); font-size:12px; }
+      #trace .v { white-space:nowrap; width:88px; }
+      #trace tr.pass .v { color:var(--ok); }
+      #trace tr.block .v { color:var(--block); }
+      #trace tr.rewrite .v { color:var(--accent); }
+      #trace .d { color:var(--muted); font-size:12px; }
+      #trace .note { color:var(--muted); font-size:12px; margin:12px 0 0; }
+      .dots i { display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--muted);
+        margin-right:3px; animation:b 1.2s infinite; }
+      .dots i:nth-child(2){animation-delay:.2s} .dots i:nth-child(3){animation-delay:.4s}
+      @keyframes b { 0%,60%,100%{opacity:.25} 30%{opacity:1} }
+      @media (prefers-reduced-motion: reduce) { .dots i { animation:none; opacity:.5 } }
+      footer { margin-top:34px; color:var(--muted); font-size:13px; }
+      footer a { color:var(--accent); }
+      #env { font-family:var(--mono); font-size:11px; color:var(--muted); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>GuardRAG</h1>
+      <p class="tag">
+        A RAG chatbot SDK whose guardrails run in code, not just in a prompt ·
+        <a href="https://github.com/mamta-epili/RAGchatbot">GitHub</a> ·
+        <a href="https://www.npmjs.com/package/@guardrag/core">npm</a>
+      </p>
+
+      <div class="banner">
+        <div>
+          <b>No API key is involved in this page.</b> Retrieval, all six guardrails and the
+          citations are the real published <code>@guardrag/core</code> running in your browser.
+          Generation is <i>extractive</i> — it quotes the matched sentence instead of calling a model —
+          which is why the demo is free, instant and impossible to abuse.
+          <br /><span id="env"></span>
+        </div>
+      </div>
+
+      <div id="probes-card" class="card" style="margin-bottom:20px">
+        <h2>Try these — the orange ones are meant to be refused</h2>
+        <div id="probes"></div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h2>Chat</h2>
+          <div id="log"></div>
+          <form id="composer">
+            <input id="question" type="text" placeholder="Ask about the Helios e-bike…" aria-label="Your question" autocomplete="off" />
+            <button type="submit">Ask</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Pipeline trace — what ran, in order</h2>
+          <div id="trace"><p class="note">Ask something to see each stage's verdict.</p></div>
+        </div>
+      </div>
+
+      <footer>
+        The knowledge base is six short fictional documents about an e-bike. Ask about anything else and the
+        grounding gate refuses, because retrieval found nothing similar enough — that is the mechanism that
+        keeps a RAG bot on topic. <br />
+        Install: <code>npm i @guardrag/core</code> · MIT licensed.
+      </footer>
+    </div>
+
+    <script type="module" src="./demo.js"></script>
+  </body>
+</html>

@@ -2,6 +2,8 @@
 
 React UI for [`@guardrag/core`](https://www.npmjs.com/package/@guardrag/core): a chat panel with citation chips, source previews, streaming, and guardrail-aware message styling.
 
+**[▶ Live demo](https://mamta-epili.github.io/RAGchatbot/)** — no API key required.
+
 ```bash
 npm install @guardrag/core @guardrag/react
 ```
