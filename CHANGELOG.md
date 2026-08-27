@@ -3,6 +3,25 @@
 All notable changes to the `@guardrag/*` packages. This project follows
 [semantic versioning](https://semver.org). All three packages share a version.
 
+## 0.1.2 — 2026-08-27
+
+Documentation only. No runtime code changed.
+
+### Added
+
+- A **[live demo](https://mamta-epili.github.io/RAGchatbot/)** linked from every
+  package page. It runs the real published package in the visitor's browser with
+  **no API key**: retrieval, all guardrails, citations and the grounding gate are
+  genuine, while generation is extractive (it quotes the matched sentence rather
+  than calling a model). Nothing to leak, no quota to burn.
+- A copy-paste snippet on the npm page that runs with no key and no network,
+  showing a grounded answer and two guardrail refusals.
+
+### Fixed
+
+- The exported `VERSION` constant read `0.1.0` in both 0.1.0 and 0.1.1. It now
+  tracks `package.json`, enforced by a test so it cannot drift again.
+
 ## 0.1.1 — 2026-08-27
 
 Documentation and metadata only. No runtime code changed, so upgrading is safe.
