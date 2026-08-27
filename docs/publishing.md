@@ -129,6 +129,33 @@ jsDelivr and unpkg serve published packages automatically — no extra deploymen
 
 ---
 
+## Fixing the README on npm
+
+**The npm page cannot be edited.** The README is copied into the tarball at
+publish time and frozen there, so changing the file on GitHub — or force-pushing,
+or editing the repo description — has no effect on npmjs.com. GitHub renders the
+current `main`; npm renders whatever shipped inside that version.
+
+The only way to change what npm shows is to publish a new version:
+
+1. Edit `packages/<pkg>/README.md` (this is the file npm displays for that package —
+   the root `README.md` is what GitHub shows, and they are separate files that can
+   drift apart).
+2. Bump the version — a README fix is a `patch`.
+3. `npm run release`
+4. `npm publish --workspace packages/<pkg> --access public`
+
+The npm page updates within a minute. Older versions keep their original README
+forever, which is correct: a reader on `0.1.0` should see `0.1.0`'s docs.
+
+To catch drift before publishing, compare what is live against what you have:
+
+```bash
+npm pack @guardrag/core@$(npm view @guardrag/core version) >/dev/null
+tar xzf guardrag-core-*.tgz
+diff package/README.md packages/core/README.md
+```
+
 ## Subsequent releases
 
 Keep all three versions in lockstep; it makes the exact `core` pin trivial to reason about.

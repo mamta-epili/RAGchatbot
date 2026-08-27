@@ -1,7 +1,7 @@
 {
   "name": "guardrag-monorepo",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "GuardRAG \u2014 an open-source, bring-your-own-key RAG chatbot SDK",
   "license": "MIT",
   "workspaces": [

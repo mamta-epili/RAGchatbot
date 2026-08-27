@@ -1,6 +1,6 @@
 {
   "name": "@guardrag/embed",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Drop-in <rag-chat> web component \u2014 add a grounded RAG chatbot to any site with one script tag.",
   "license": "MIT",
   "type": "module",
@@ -33,7 +33,7 @@
     "build": "tsup"
   },
   "dependencies": {
-    "@guardrag/core": "0.1.0"
+    "@guardrag/core": "0.1.1"
   },
   "publishConfig": {
     "access": "public"

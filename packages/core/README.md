@@ -2,7 +2,7 @@
 
 The engine behind [GuardRAG](https://github.com/mamta-epili/RAGchatbot): a framework-agnostic RAG pipeline with bring-your-own keys, pluggable vector stores and guardrails that run in code rather than only in a prompt.
 
-Zero runtime dependencies — just `fetch`. Works in Node 18+, Deno, Bun, edge runtimes and browsers.
+Zero runtime dependencies — just `fetch`. Works in Node 20+, Deno, Bun, edge runtimes and browsers.
 
 ```bash
 npm install @guardrag/core
