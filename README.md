@@ -6,20 +6,33 @@ An open-source SDK for building **grounded** RAG chatbots. Bring your own LLM ke
 npm install @guardrag/core @guardrag/react
 ```
 
-```tsx
-import { createRag } from "@guardrag/core";
-import { RagChat } from "@guardrag/react";
+Two files. The key lives on the server; the browser only ever sees questions and answers.
 
-const { client } = createRag({
+```ts
+// server.ts — holds the key, runs the pipeline
+import { createRag } from "@guardrag/core";
+
+const { client, ready } = createRag({
   llm: { provider: "openai", apiKey: process.env.LLM_API_KEY },
   documents: [{ title: "Warranty", text: "The frame carries a 5-year warranty." }],
   prompt: { topic: "the Helios e-bike documentation" },
 });
+await ready;
 
-<RagChat client={client} title="Ask the docs" />;
+// POST /api/rag -> res.json(await client.ask({ question: req.body.question }))
 ```
 
-That is a working chatbot that answers only from your documents, cites the passages it used, and refuses abusive, explicit and off-topic questions before spending an API call.
+```tsx
+// App.tsx — no key here, and the SDK enforces that
+import { createRagClient } from "@guardrag/core";
+import { RagChat } from "@guardrag/react";
+
+const client = createRagClient({ url: "/api/rag" });
+
+export default () => <RagChat client={client} title="Ask the docs" />;
+```
+
+That is a working chatbot that answers only from your documents, cites the passages it used, and refuses abusive, explicit and off-topic questions before spending an API call. A complete `/api/rag` implementation is in [`server/express`](server/express).
 
 ---
 

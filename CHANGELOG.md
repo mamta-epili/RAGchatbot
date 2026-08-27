@@ -9,6 +9,11 @@ Documentation and metadata only. No runtime code changed, so upgrading is safe.
 
 ### Fixed
 
+- The README's headline example showed `createRag` with an API key beside a
+  `<RagChat />` component. Copied into a React app it would throw
+  `key_in_browser`, since the 0.1.0 guard forbids exactly that. Replaced with
+  the correct two-file shape: `createRag` on the server, `createRagClient` in
+  the browser.
 - `@guardrag/core`'s README claimed "Node 18+" while `engines` required `>=20`,
   a contradiction visible on the npm package page. Both now say Node 20+.
 - `engines.node` raised from `>=18` to `>=20` across all three packages, matching
