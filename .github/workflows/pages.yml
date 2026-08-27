@@ -25,8 +25,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -41,6 +41,11 @@ jobs:
           fi
           echo "demo/ contains no credential-shaped strings"
       - uses: actions/configure-pages@v5
+        with:
+          # Creates the Pages site if it does not exist yet, so this workflow
+          # does not depend on someone having flipped Settings -> Pages -> Source
+          # to "GitHub Actions" by hand.
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: demo
